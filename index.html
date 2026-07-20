@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;600;700&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap');
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+        :root {
+            --red: #c0392b;
+            --gold: #e8b84b;
+            --dark: #0a0a0a;
+            --card: #141414;
+            --text: #e0d6c8;
+            --muted: #555;
+            --green: #4caf50;
+            --border: #222;
+        }
+        html,
+        body {
+            background: #0a0a0a;
+            color: var(--text);
+            font-family: 'Barlow Condensed', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh
+        }
+
+        #ambient {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden
+        }
+        .dust {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: rgba(200, 180, 140, .2);
+            animation: drift var(--d, 8s) linear var(--dl, 0s) infinite;
+        }
+        @keyframes drift {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0
+            }
+            10% {
+                opacity: 1
+            }
+            90% {
+                opacity: .4
+            }
+            100% {
+                transform: translateY(-20px) translateX(var(--dx, 30px));
+                opacity: 0
+            }
+        }
+        .smoke-blob {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(80, 60, 40, .1) 0%, transparent 70%);
+            animation: smokeDrift var(--sd, 14s) ease-in-out var(--sdl, 0s) infinite;
+        }
+        @keyframes smokeDrift {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1)
+            }
+            50% {
+                transform: translate(var(--smx, 40px), var(--smy, -60px)) scale(1.3)
+            }
+        }
+        .flicker-light {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(180, 60, 30, .05) 0%, transparent 70%);
+            animation: flicker var(--fl, 3s) ease-in-out var(--fld, 0s) infinite;
+        }
+        @keyframes flicker {
+            0%,
+            100% {
+                opacity: .3
+            }
+            30% {
+                opacity: .8
+            }
+            50% {
+                opacity: .2
+            }
+            70% {
+                opacity: .9
+            }
+            85% {
+                opacity: .4
+            }
+        }
+
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity .8s ease, visibility .8s ease;
+        }
+        #loader.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none
+        }
+        .loader-logo {
+            font-family: 'Oswald', sans-serif;
+            font-size: 64px;
+            font-weight: 700;
+            letter-spacing: 10px;
+            color: #e8e0d0;
+            text-transform: uppercase;
+            position: relative;
+        }
+        .loader-logo span {
+            color: var(--red)
+        }
+        .loader-logo::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: var(--red);
+            animation: uline 1.8s ease forwards .4s;
+        }
+        @keyframes uline {
+            to {
+                width: 100%
+            }
+        }
+        .loader-sub {
+            font-size: 11px;
+            letter-spacing: 5px;
+            color: #444;
+            text-transform: uppercase;
+            margin-top: 10px;
+            animation: fi .6s ease forwards 1s;
+            opacity: 0;
+        }
+        .loader-bar-wrap {
+            width: 240px;
+            height: 2px;
+            background: #1a1a1a;
+            margin-top: 36px;
+            border-radius: 1px;
+            animation: fi .4s ease forwards .8s;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .loader-bar {
+            height: 100%;
+            background: var(--red);
+            width: 0;
+            animation: lb 2s cubic-bezier(.4, 0, .2, 1) forwards .9s;
+        }
+        @keyframes lb {
+            to {
+                width: 100%
+            }
+        }
+        @keyframes fi {
+            to {
+                opacity: 1
+            }
+        }
+        .lspark {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--gold);
+            border-radius: 50%;
+            animation: sf var(--dur, 1.2s) ease-out var(--delay, 0s) infinite;
+            opacity: 0;
+        }
+        @keyframes sf {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0)
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx, 0), var(--ty, -50px))
+            }
+        }
+
+        #ticker {
+            background: #0d0d0d;
+            border-top: 2px solid var(--red);
+            border-bottom: 1px solid #1a1a1a;
+            padding: 8px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            z-index: 10;
+        }
+        .ticker-inner {
+            display: inline-block;
+            animation: ts 30s linear infinite;
+        }
+        @keyframes ts {
+            from {
+                transform: translateX(100vw)
+            }
+            to {
+                transform: translateX(-100%)
+            }
+        }
+        .ticker-item {
+            display: inline-block;
+            margin: 0 28px;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .highlight {
+            color: var(--gold)
+        }
+        .red {
+            color: var(--red)
+        }
+
+        #site-header {
+            background: #0d0d0d;
+            border-bottom: 3px solid var(--red);
+            padding: 18px 20px 12px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        .site-logo {
+            font-family: 'Oswald', sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            letter-spacing: 10px;
+            color: #e8e0d0;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+        .site-logo span {
+            color: var(--red)
+        }
+        .site-tagline {
+            font-size: 10px;
+            letter-spacing: 5px;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-top: 6px
+        }
+
+        #champion {
+            position: relative;
+            z-index: 10;
+            margin: 16px 14px;
+            background: linear-gradient(135deg, #1a1208, #0d0900);
+            border: 1px solid #5a3a00;
+            border-top: 4px solid var(--gold);
+            border-radius: 2px;
+            padding: 18px;
+            overflow: hidden;
+        }
+        .champ-bg-text {
+            position: absolute;
+            right: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'Oswald', sans-serif;
+            font-size: 100px;
+            font-weight: 700;
+            color: rgba(232, 184, 75, .04);
+            pointer-events: none;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .champ-glow {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 40%;
+            background: radial-gradient(ellipse at right, rgba(232, 184, 75, .07) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .champ-label {
+            font-size: 10px;
+            letter-spacing: 5px;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            opacity: .8;
+        }
+        .champ-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+        .champ-nick {
+            font-size: 13px;
+            color: #a07820;
+            letter-spacing: 3px;
+            margin: 4px 0 12px;
+            font-style: italic
+        }
+        .champ-record {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+        .champ-stat {
+            text-align: center
+        }
+        .champ-stat-val {
+            font-family: 'Oswald', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1;
+        }
+        .champ-stat-label {
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: #8b5a00;
+            text-transform: uppercase
+        }
+        .champ-divider {
+            width: 1px;
+            height: 44px;
+            background: #3a2500
+        }
+        .champ-badge {
+            display: inline-block;
+            background: #2a1800;
+            color: var(--gold);
+            border: 1px solid #8b5a00;
+            font-size: 9px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 1px;
+            margin-top: 10px;
+        }
+        .champ-styles {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .style-tag {
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 1px;
+            background: #1a1000;
+            color: #c09030;
+            border: 1px solid #5a3a00;
+        }
+
+        #filters {
+            position: relative;
+            z-index: 10;
+            padding: 0 14px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .filter-search {
+            flex: 1;
+            min-width: 130px;
+            background: #141414;
+            border: 1px solid #2a2a2a;
+            border-radius: 2px;
+            padding: 7px 11px;
+            color: var(--text);
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 14px;
+            letter-spacing: 1px;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .filter-search:focus {
+            border-color: var(--red)
+        }
+        .filter-search::placeholder {
+            color: #3a3a3a
+        }
+        .filter-select {
+            background: #141414;
+            border: 1px solid #2a2a2a;
+            border-radius: 2px;
+            padding: 7px 9px;
+            color: var(--text);
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 12px;
+            letter-spacing: 1px;
+            outline: none;
+            cursor: pointer;
+            transition: border-color .2s;
+        }
+        .filter-select:focus {
+            border-color: var(--red)
+        }
+        .filter-select option {
+            background: #141414
+        }
+        .filter-label {
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: var(--muted);
+            text-transform: uppercase
+        }
+        #results-count {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-left: auto
+        }
+
+        .section-div {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 14px;
+            margin: 4px 0 12px;
+        }
+        .section-div-line {
+            flex: 1;
+            height: 1px;
+            background: #1e1e1e
+        }
+        .section-div-label {
+            font-size: 10px;
+            letter-spacing: 5px;
+            color: var(--red);
+            text-transform: uppercase
+        }
+
+        #grid-section {
+            position: relative;
+            z-index: 10;
+            padding: 0 10px 30px
+        }
+        .masonry {
+            columns: 3;
+            column-gap: 10px;
+        }
+        @media(max-width:580px) {
+            .masonry {
+                columns: 2
+            }
+        }
+        @media(max-width:340px) {
+            .masonry {
+                columns: 1
+            }
+        }
+        .card-wrap {
+            break-inside: avoid;
+            margin-bottom: 10px
+        }
+
+        .fighter-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-top: 3px solid #2a2a2a;
+            border-radius: 2px;
+            padding: 12px 11px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-top-color .3s, background .25s, transform .2s;
+        }
+        .fighter-card:hover {
+            border-top-color: var(--red);
+            background: #1a1a1a;
+            transform: translateY(-2px);
+        }
+        .fighter-card.champ-card {
+            background: #1a1208;
+            border-color: #5a3a00;
+            border-top-color: var(--gold);
+        }
+        .fighter-card.champ-card:hover {
+            border-top-color: #f5c842;
+            background: #1f1508
+        }
+
+        .card-sparks {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity .2s;
+        }
+        .fighter-card:hover .card-sparks {
+            opacity: 1
+        }
+        .c-spark {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--gold);
+            border-radius: 50%;
+            animation: cs 1s ease-out var(--cd, 0s) infinite;
+            opacity: 0;
+        }
+        @keyframes cs {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0)
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--ctx, 0), var(--cty, -25px))
+            }
+        }
+        .card-smoke {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 36px;
+            pointer-events: none;
+            background: linear-gradient(to top, rgba(60, 40, 20, .14), transparent);
+            opacity: 0;
+            transition: opacity .3s;
+        }
+        .fighter-card:hover .card-smoke {
+            opacity: 1
+        }
+        .card-glow {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse at 50% 0%, rgba(192, 57, 43, .07) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity .3s;
+        }
+        .fighter-card:hover .card-glow {
+            opacity: 1
+        }
+        .fighter-card.champ-card .card-glow {
+            background: radial-gradient(ellipse at 50% 0%, rgba(232, 184, 75, .09) 0%, transparent 70%);
+        }
+
+        .card-num {
+            font-family: 'Oswald', sans-serif;
+            font-size: 10px;
+            color: #333;
+            letter-spacing: 2px;
+            margin-bottom: 5px
+        }
+        .fighter-card.champ-card .card-num {
+            color: #8b5a00
+        }
+        .fighter-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: #e8e0d0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1.1;
+            margin-bottom: 2px;
+        }
+        .fighter-card.champ-card .fighter-name {
+            color: var(--gold);
+            font-size: 18px
+        }
+        .fighter-nick {
+            font-size: 10px;
+            color: #4a4a4a;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-style: italic;
+            margin-bottom: 6px
+        }
+        .fighter-meta {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 8px;
+            flex-wrap: wrap
+        }
+        .meta-tag {
+            font-size: 8px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 2px 5px;
+            border-radius: 1px;
+            background: #1a1a1a;
+            color: #444;
+            border: 1px solid #222;
+        }
+        .fighter-card.champ-card .meta-tag {
+            background: #0d0900;
+            border-color: #3a2500;
+            color: #8b5a00
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 7px
+        }
+        .stat-box {
+            flex: 1;
+            background: #0d0d0d;
+            border: 1px solid #1e1e1e;
+            border-radius: 1px;
+            padding: 5px 3px;
+            text-align: center;
+        }
+        .fighter-card.champ-card .stat-box {
+            background: #0a0700;
+            border-color: #2a1800
+        }
+        .stat-val {
+            font-family: 'Oswald', sans-serif;
+            font-size: 19px;
+            font-weight: 700;
+            color: #e8e0d0;
+            line-height: 1;
+        }
+        .stat-val.w {
+            color: var(--green)
+        }
+        .stat-val.l {
+            color: var(--red)
+        }
+        .fighter-card.champ-card .stat-val.w {
+            color: var(--gold)
+        }
+        .fighter-card.champ-card .stat-val.l {
+            color: #333
+        }
+        .stat-label {
+            font-size: 8px;
+            letter-spacing: 2px;
+            color: #444;
+            text-transform: uppercase
+        }
+
+        .bar-row {
+            margin-bottom: 7px
+        }
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 8px;
+            color: #444;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+            text-transform: uppercase
+        }
+        .bar-track {
+            height: 3px;
+            background: #1a1a1a;
+            border-radius: 1px;
+            overflow: hidden
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 1px;
+            width: 0;
+            transition: width 1.2s cubic-bezier(.4, 0, .2, 1);
+        }
+        .bar-fill.win {
+            background: var(--green)
+        }
+        .bar-fill.lose {
+            background: var(--red)
+        }
+        .fighter-card.champ-card .bar-fill.win {
+            background: var(--gold)
+        }
+
+        .card-badge {
+            display: inline-block;
+            font-size: 8px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 1px;
+            background: #1e1e1e;
+            color: #555;
+            border: 1px solid #222;
+        }
+        .card-badge.undefeated {
+            background: #2a1800;
+            color: var(--gold);
+            border-color: #8b5a00;
+            font-weight: 700
+        }
+        .card-badge.legend {
+            color: #9b59b6;
+            border-color: #2a1535;
+            background: #120b1f
+        }
+        .card-badge.danger {
+            color: var(--red);
+            border-color: #3a1515;
+            background: #160909
+        }
+        .card-badge.elite {
+            color: #3498db;
+            border-color: #0a2035;
+            background: #080f18
+        }
+
+        .expand-toggle {
+            width: 100%;
+            margin-top: 9px;
+            background: transparent;
+            border: 1px solid #222;
+            border-radius: 1px;
+            padding: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #444;
+            transition: border-color .2s, color .2s;
+        }
+        .fighter-card.champ-card .expand-toggle {
+            border-color: #3a2500;
+            color: #8b5a00
+        }
+        .expand-toggle:hover {
+            border-color: var(--red);
+            color: var(--text)
+        }
+        .fighter-card.champ-card .expand-toggle:hover {
+            border-color: var(--gold);
+            color: var(--gold)
+        }
+        .expand-arrow {
+            display: inline-block;
+            transition: transform .35s;
+            font-size: 10px
+        }
+        .expanded .expand-arrow {
+            transform: rotate(180deg)
+        }
+
+        .stats-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height .45s cubic-bezier(.4, 0, .2, 1), opacity .35s ease;
+            opacity: 0;
+        }
+        .stats-panel.open {
+            max-height: 600px;
+            opacity: 1
+        }
+
+        .panel-inner {
+            padding-top: 10px;
+            border-top: 1px solid #1e1e1e;
+            margin-top: 10px
+        }
+        .fighter-card.champ-card .panel-inner {
+            border-top-color: #3a2500
+        }
+
+        .panel-section-title {
+            font-size: 9px;
+            letter-spacing: 4px;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+        .fighter-card.champ-card .panel-section-title {
+            color: #8b5a00
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            margin-bottom: 10px
+        }
+        .detail-cell {
+            background: #0d0d0d;
+            border: 1px solid #1a1a1a;
+            border-radius: 1px;
+            padding: 6px 7px;
+            text-align: center;
+        }
+        .fighter-card.champ-card .detail-cell {
+            background: #080600;
+            border-color: #2a1800
+        }
+        .detail-val {
+            font-family: 'Oswald', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #e8e0d0;
+            line-height: 1;
+        }
+        .detail-label {
+            font-size: 8px;
+            letter-spacing: 2px;
+            color: #444;
+            text-transform: uppercase;
+            margin-top: 2px
+        }
+
+        .ko-highlight {
+            color: var(--red)
+        }
+        .fighter-card.champ-card .ko-highlight {
+            color: var(--gold)
+        }
+        .sub-highlight {
+            color: #9b59b6
+        }
+        .dec-highlight {
+            color: #3498db
+        }
+        .win-highlight {
+            color: var(--green)
+        }
+        .fighter-card.champ-card .win-highlight {
+            color: var(--gold)
+        }
+
+        .method-bars {
+            margin-bottom: 10px
+        }
+        .method-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 5px
+        }
+        .method-name {
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #555;
+            width: 48px;
+            flex-shrink: 0
+        }
+        .method-track {
+            flex: 1;
+            height: 4px;
+            background: #1a1a1a;
+            border-radius: 2px;
+            overflow: hidden
+        }
+        .method-fill {
+            height: 100%;
+            border-radius: 2px;
+            width: 0;
+            transition: width 1.3s cubic-bezier(.4, 0, .2, 1);
+        }
+        .method-count {
+            font-size: 10px;
+            font-family: 'Oswald', sans-serif;
+            color: #666;
+            width: 18px;
+            text-align: right;
+            flex-shrink: 0
+        }
+
+        .styles-row {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px
+        }
+        .style-pill {
+            font-size: 8px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 3px 7px;
+            border-radius: 1px;
+            background: #1a1a1a;
+            color: #555;
+            border: 1px solid #1e1e1e;
+        }
+        .fighter-card.champ-card .style-pill {
+            background: #1a1000;
+            color: #c09030;
+            border-color: #4a3000
+        }
+
+        .bio-text {
+            font-size: 11px;
+            color: #4a4a4a;
+            line-height: 1.5;
+            letter-spacing: .5px
+        }
+        .fighter-card.champ-card .bio-text {
+            color: #6a5020
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 50px 20px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 22px;
+            letter-spacing: 4px;
+            color: #222;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ambient"></div>
+
+    <div id="loader">
+        <div style="position:relative">
+            <div id="lsparks" style="position:absolute;inset:-60px;pointer-events:none"></div>
+            <div class="loader-logo">STREET <span>RAT</span></div>
+        </div>
+        <div class="loader-sub">Underground Combat Circuit</div>
+        <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+    </div>
+
+    <div id="site" style="opacity:0;transition:opacity .8s ease">
+        <div id="ticker"><div class="ticker-inner" id="ticker-inner"></div></div>
+        <div id="site-header">
+            <div class="site-logo">STREET <span>RAT</span></div>
+            <div class="site-tagline">Underground Combat Circuit &bull; No Rules &bull; No Mercy</div>
+        </div>
+
+        <div id="champion">
+            <div class="champ-bg-text">UNDEFEATED</div>
+            <div class="champ-glow"></div>
+            <div class="champ-label">★ Champion Spotlight — Undefeated</div>
+            <div class="champ-name">Shreemay</div>
+            <div class="champ-nick">"The Untouched"</div>
+            <div class="champ-record">
+                <div class="champ-stat"><div class="champ-stat-val">120</div><div class="champ-stat-label">Wins</div></div>
+                <div class="champ-divider"></div>
+                <div class="champ-stat"><div class="champ-stat-val" style="color:#333">0</div><div class="champ-stat-label">Losses</div></div>
+                <div class="champ-divider"></div>
+                <div class="champ-stat"><div class="champ-stat-val">60</div><div class="champ-stat-label">KOs</div></div>
+                <div class="champ-divider"></div>
+                <div class="champ-stat"><div class="champ-stat-val">30</div><div class="champ-stat-label">Subs</div></div>
+                <div class="champ-divider"></div>
+                <div class="champ-stat"><div class="champ-stat-val">100%</div><div class="champ-stat-label">Win Rate</div></div>
+            </div>
+            <div class="champ-styles">
+                <span class="style-tag">Kalaripayattu</span>
+                <span class="style-tag">Muay Thai</span>
+                <span class="style-tag">Silambam</span>
+                <span class="style-tag">Boxing</span>
+                <span class="style-tag">Grappling</span>
+            </div>
+            <div class="champ-badge">★ Perfect Record — 120-0 — Never Been Beaten ★</div>
+        </div>
+
+        <div id="filters">
+            <span class="filter-label">Filter</span>
+            <input class="filter-search" id="search-input" placeholder="Search fighter..." />
+            <select class="filter-select" id="style-filter">
+                <option value="">All styles</option>
+                <option value="Muay Thai">Muay Thai</option>
+                <option value="Kalaripayattu">Kalaripayattu</option>
+                <option value="Boxing">Boxing</option>
+                <option value="Wrestling">Wrestling</option>
+                <option value="Street">Street</option>
+                <option value="Silambam">Silambam</option>
+                <option value="Kushti">Kushti</option>
+                <option value="Gatka">Gatka</option>
+                <option value="Taekwondo">Taekwondo</option>
+                <option value="Judo">Judo</option>
+            </select>
+            <select class="filter-select" id="class-filter">
+                <option value="">All classes</option>
+                <option value="Lightweight">Lightweight</option>
+                <option value="Middleweight">Middleweight</option>
+                <option value="Heavyweight">Heavyweight</option>
+            </select>
+            <select class="filter-select" id="rank-filter">
+                <option value="">All ranks</option>
+                <option value="True Champion">Champion</option>
+                <option value="Legend">Legend</option>
+                <option value="Elite">Elite</option>
+                <option value="Rising">Rising</option>
+            </select>
+            <span id="results-count"></span>
+        </div>
+
+        <div class="section-div">
+            <div class="section-div-line"></div>
+            <div class="section-div-label">Active Roster</div>
+            <div class="section-div-line"></div>
+        </div>
+        <div id="grid-section">
+            <div class="masonry" id="fighter-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        const FIGHTERS = [
+            // Champion
+            { name: "Shreemay", nick: "The Shadow", wins: 120, losses: 0, styles: ["Kalaripayattu", "Muay Thai", "Silambam", "Boxing", "Grappling"], cls: "Middleweight", badge: "undefeated", badgeText: "Undefeated", rank: "True Champion", isChamp: true,
+                ko: 60, sub: 30, dec: 30, koLosses: 0, subLosses: 0, decLosses: 0,
+                streak: 120, age: 18, fights: 120, bio: "The most feared fighter in the underground. Shreemay has never tasted defeat — 120 wins, 0 losses. An unstoppable force with mastery across five disciplines." },
+
+            // Original 12 (non-champion, lower wins / higher losses)
+            { name: "Harpreet Singh", nick: "Iron Fist", wins: 20, losses: 47, styles: ["Muay Thai"], cls: "Middleweight", badge: "legend", badgeText: "Legend", rank: "Legend",
+                ko: 10, sub: 4, dec: 6, koLosses: 22, subLosses: 12, decLosses: 13, streak: 2, age: 23, fights: 67, bio: "Veteran of 67 underground bouts. Harpreet's iron elbows have broken jaws across three cities." },
+            { name: "Kushal Matha", nick: "The Cobra", wins: 18, losses: 50, styles: ["Kalaripayattu"], cls: "Lightweight", badge: "", badgeText: "", rank: "",
+                ko: 8, sub: 5, dec: 5, koLosses: 24, subLosses: 14, decLosses: 12, streak: 1, age: 26, fights: 68, bio: "Fluid and deadly. Arjun's Kalaripayattu footwork makes him nearly impossible to corner." },
+            { name: "Krish Solanke", nick: "Stonewall", wins: 16, losses: 52, styles: ["Wrestling"], cls: "Heavyweight", badge: "", badgeText: "", rank: "",
+                ko: 5, sub: 6, dec: 5, koLosses: 26, subLosses: 14, decLosses: 12, streak: 0, age: 30, fights: 68, bio: "A wall of muscle with a granite chin. Dhruv grinds opponents into dust with relentless pressure." },
+            { name: "Ranjit Roy", nick: "The Bull", wins: 22, losses: 45, styles: ["Boxing", "Street"], cls: "Heavyweight", badge: "legend", badgeText: "Veteran", rank: "Legend",
+                ko: 12, sub: 3, dec: 7, koLosses: 20, subLosses: 11, decLosses: 14, streak: 4, age: 36, fights: 67, bio: "The longest-active fighter in the circuit. Ranjit has seen it all — and broken most of it." },
+            { name: "Kavil Soni", nick: "Whiplash", wins: 14, losses: 54, styles: ["Street"], cls: "Lightweight", badge: "danger", badgeText: "Rising", rank: "Rising",
+                ko: 7, sub: 2, dec: 5, koLosses: 28, subLosses: 14, decLosses: 12, streak: 0, age: 22, fights: 68, bio: "Young, reckless, and dangerous. Kabir's raw aggression makes him a threat to anyone on a given night." },
+            { name: "Suresh Rajguru", nick: "Brick Wall", wins: 17, losses: 50, styles: ["Wrestling", "Boxing"], cls: "Heavyweight", badge: "", badgeText: "", rank: "",
+                ko: 6, sub: 4, dec: 7, koLosses: 24, subLosses: 13, decLosses: 13, streak: 0, age: 31, fights: 67, bio: "Built like architecture. Suresh absorbs punishment and keeps walking forward." },
+            { name: "Tanvir Shei", nick: "The Phantom", wins: 21, losses: 46, styles: ["Muay Thai", "Silambam"], cls: "Middleweight", badge: "", badgeText: "", rank: "",
+                ko: 10, sub: 6, dec: 5, koLosses: 20, subLosses: 12, decLosses: 14, streak: 3, age: 29, fights: 67, bio: "Silent and surgical. Nobody sees Tanvir coming until it's too late." },
+            { name: "Pram Joshi", nick: "Death Wish", wins: 15, losses: 53, styles: ["Street"], cls: "Middleweight", badge: "danger", badgeText: "Grinder", rank: "Rising",
+                ko: 6, sub: 2, dec: 7, koLosses: 28, subLosses: 13, decLosses: 12, streak: 0, age: 27, fights: 68, bio: "Pratap fights like he has nothing to lose — because he doesn't. Brawls are his element." },
+            { name: "Jason Desusa", nick: "Thunder Knee", wins: 19, losses: 48, styles: ["Muay Thai", "Kalaripayattu"], cls: "Lightweight", badge: "", badgeText: "", rank: "",
+                ko: 10, sub: 4, dec: 5, koLosses: 22, subLosses: 13, decLosses: 13, streak: 2, age: 28, fights: 67, bio: "His knees have put six men to sleep. Naresh brings ancient technique to street warfare." },
+            { name: "Gopal Thakur", nick: "The Hammer", wins: 12, losses: 56, styles: ["Boxing"], cls: "Heavyweight", badge: "danger", badgeText: "New Blood", rank: "Rising",
+                ko: 8, sub: 1, dec: 3, koLosses: 30, subLosses: 14, decLosses: 12, streak: 0, age: 21, fights: 68, bio: "Twelve wins, eight knockouts. Gopal hits like a freight train and he's just getting started." },
+            { name: "Jenil Menon", nick: "Cold Hands", wins: 22, losses: 44, styles: ["Kalaripayattu", "Boxing"], cls: "Middleweight", badge: "elite", badgeText: "Elite", rank: "Elite",
+                ko: 12, sub: 5, dec: 5, koLosses: 18, subLosses: 12, decLosses: 14, streak: 5, age: 31, fights: 66, bio: "Ice in his veins. Siddharth dismantles opponents with mechanical precision and zero emotion." },
+
+            // 20 NEW INDIAN FIGHTERS (fewer wins, more losses)
+            { name: "Aditya Rajan", nick: "The Tiger", wins: 18, losses: 49, styles: ["Kalaripayattu", "Silambam"], cls: "Middleweight", badge: "elite", badgeText: "Elite", rank: "Elite",
+                ko: 9, sub: 5, dec: 4, koLosses: 24, subLosses: 13, decLosses: 12, streak: 1, age: 27, fights: 67, bio: "A fierce tiger from Kerala, Aditya prowls the ring with deadly precision." },
+            { name: "Ravi Kumar", nick: "The Sultan", wins: 14, losses: 53, styles: ["Kushti", "Boxing"], cls: "Heavyweight", badge: "", badgeText: "", rank: "",
+                ko: 7, sub: 3, dec: 4, koLosses: 27, subLosses: 14, decLosses: 12, streak: 0, age: 32, fights: 67, bio: "Ravi brings the raw power of Indian dirt wrestling into the cage." },
+            { name: "Vikram Singh", nick: "The Axe", wins: 19, losses: 46, styles: ["Gatka", "Muay Thai"], cls: "Lightweight", badge: "legend", badgeText: "Legend", rank: "Legend",
+                ko: 11, sub: 4, dec: 4, koLosses: 22, subLosses: 12, decLosses: 12, streak: 3, age: 29, fights: 65, bio: "Vikram wields his strikes like a Sikh warrior's axe – swift and devastating." },
+            { name: "Sanjay Rao", nick: "The Dervish", wins: 16, losses: 51, styles: ["Kalaripayattu"], cls: "Middleweight", badge: "", badgeText: "", rank: "",
+                ko: 7, sub: 5, dec: 4, koLosses: 25, subLosses: 14, decLosses: 12, streak: 0, age: 25, fights: 67, bio: "Sanjay spins and weaves like a dervish, confounding every opponent." },
+            { name: "Anil Shetty", nick: "The Iron Leg", wins: 13, losses: 55, styles: ["Taekwondo", "Silambam"], cls: "Lightweight", badge: "", badgeText: "", rank: "",
+                ko: 6, sub: 3, dec: 4, koLosses: 28, subLosses: 15, decLosses: 12, streak: 0, age: 24, fights: 68, bio: "Anil's kicks are like iron rods – he breaks bones from a distance." },
+            { name: "Deepak Patel", nick: "The Snapper", wins: 20, losses: 45, styles: ["Wrestling", "Street"], cls: "Heavyweight", badge: "danger", badgeText: "Danger", rank: "Rising",
+                ko: 10, sub: 5, dec: 5, koLosses: 20, subLosses: 13, decLosses: 12, streak: 2, age: 26, fights: 65, bio: "Deepak snaps his opponents like twigs with his crushing clinch and dirty boxing." },
+            { name: "Manoj Yadav", nick: "The Bull", wins: 17, losses: 50, styles: ["Boxing", "Kushti"], cls: "Heavyweight", badge: "", badgeText: "", rank: "",
+                ko: 8, sub: 4, dec: 5, koLosses: 25, subLosses: 13, decLosses: 12, streak: 1, age: 34, fights: 67, bio: "Manoj charges like a bull – his power punches have felled many." },
+            { name: "Rahul Sharma", nick: "The Phantom", wins: 15, losses: 52, styles: ["Muay Thai"], cls: "Middleweight", badge: "", badgeText: "", rank: "",
+                ko: 7, sub: 3, dec: 5, koLosses: 26, subLosses: 14, decLosses: 12, streak: 0, age: 28, fights: 67, bio: "Rahul moves like a ghost, landing elbows and knees before you blink." },
+            { name: "Surya Nair", nick: "The Serpent", wins: 18, losses: 48, styles: ["Kalaripayattu", "Grappling"], cls: "Lightweight", badge: "elite", badgeText: "Elite", rank: "Elite",
+                ko: 8, sub: 6, dec: 4, koLosses: 23, subLosses: 13, decLosses: 12, streak: 2, age: 27, fights: 66, bio: "Surya slithers through defences with snake-like flexibility and submission savvy." },
+            { name: "Girish Reddy", nick: "The Rock", wins: 12, losses: 56, styles: ["Wrestling"], cls: "Heavyweight", badge: "", badgeText: "", rank: "",
+                ko: 4, sub: 5, dec: 3, koLosses: 28, subLosses: 16, decLosses: 12, streak: 0, age: 33, fights: 68, bio: "Girish is immovable – a granite block that grinds you down over five rounds." },
+            { name: "Arjun Pillai", nick: "The Spear", wins: 19, losses: 47, styles: ["Silambam", "Muay Thai"], cls: "Middleweight", badge: "legend", badgeText: "Legend", rank: "Legend",
+                ko: 10, sub: 4, dec: 5, koLosses: 23, subLosses: 12, decLosses: 12, streak: 3, age: 30, fights: 66, bio: "Arjun's spear-like strikes pierce any guard – a master of long-range combat." },
+            { name: "Nageshwar Jha", nick: "The Cobra", wins: 16, losses: 50, styles: ["Kushti"], cls: "Lightweight", badge: "", badgeText: "", rank: "",
+                ko: 6, sub: 5, dec: 5, koLosses: 25, subLosses: 13, decLosses: 12, streak: 1, age: 29, fights: 66, bio: "Nageshwar's Kushti grip is like a python – once he locks on, there's no escape." },
+            { name: "Rajesh Khanna", nick: "The Lion", wins: 14, losses: 54, styles: ["Boxing", "Street"], cls: "Heavyweight", badge: "", badgeText: "", rank: "",
+                ko: 8, sub: 2, dec: 4, koLosses: 27, subLosses: 15, decLosses: 12, streak: 0, age: 35, fights: 68, bio: "Rajesh roars with every punch – a street brawler with heavy hands." },
+            { name: "Shankar Kumar", nick: "The Hammer", wins: 13, losses: 55, styles: ["Wrestling", "Judo"], cls: "Middleweight", badge: "", badgeText: "", rank: "",
+                ko: 5, sub: 4, dec: 4, koLosses: 28, subLosses: 15, decLosses: 12, streak: 0, age: 26, fights: 68, bio: "Shankar slams opponents with judo throws and wrestling pressure." },
+            { name: "Karan Singh", nick: "The Storm", wins: 21, losses: 44, styles: ["Gatka", "Muay Thai"], cls: "Lightweight", badge: "elite", badgeText: "Elite", rank: "Elite",
+                ko: 12, sub: 5, dec: 4, koLosses: 20, subLosses: 12, decLosses: 12, streak: 4, age: 25, fights: 65, bio: "Karan is a storm of strikes – his speed and volume overwhelm everyone." },
+            { name: "Mohan Raj", nick: "The Executioner", wins: 17, losses: 49, styles: ["Kalaripayattu"], cls: "Middleweight", badge: "", badgeText: "", rank: "",
+                ko: 8, sub: 5, dec: 4, koLosses: 24, subLosses: 13, decLosses: 12, streak: 0, age: 28, fights: 66, bio: "Mohan delivers swift, clinical finishes – an executioner in the ring." },
+            { name: "Ramesh Gupta", nick: "The Brick", wins: 15, losses: 53, styles: ["Street", "Boxing"], cls: "Heavyweight", badge: "danger", badgeText: "Danger", rank: "Rising",
+                ko: 9, sub: 2, dec: 4, koLosses: 27, subLosses: 14, decLosses: 12, streak: 0, age: 31, fights: 68, bio: "Ramesh is as tough as a brick – he walks through fire to land his shots." },
+            { name: "Jatin Rathore", nick: "The Bolt", wins: 18, losses: 48, styles: ["Silambam", "Taekwondo"], cls: "Lightweight", badge: "", badgeText: "", rank: "",
+                ko: 9, sub: 4, dec: 5, koLosses: 23, subLosses: 13, decLosses: 12, streak: 2, age: 24, fights: 66, bio: "Jatin strikes like lightning – his footwork and kicks are blinding fast." },
+            { name: "Amar Nath", nick: "The Sledge", wins: 16, losses: 51, styles: ["Kushti", "Wrestling"], cls: "Heavyweight", badge: "", badgeText: "", rank: "",
+                ko: 6, sub: 5, dec: 5, koLosses: 25, subLosses: 14, decLosses: 12, streak: 0, age: 32, fights: 67, bio: "Amar swings his fists like a sledgehammer – each shot carries the weight of a bull." },
+            { name: "Sumit Chauhan", nick: "The Ghost", wins: 20, losses: 46, styles: ["Muay Thai", "Kalaripayattu"], cls: "Middleweight", badge: "legend", badgeText: "Legend", rank: "Legend",
+                ko: 10, sub: 5, dec: 5, koLosses: 22, subLosses: 12, decLosses: 12, streak: 3, age: 27, fights: 66, bio: "Sumit vanishes and reappears at will – a ghost that leaves only bruises." }
+        ];
+
+        /* AMBIENT */
+        const amb = document.getElementById('ambient');
+        for (let i = 0; i < 35; i++) { const d = document.createElement('div');
+            d.className = 'dust';
+            d.style.cssText =
+            `left:${Math.random()*100}%;--d:${6+Math.random()*14}s;--dl:${Math.random()*10}s;--dx:${-40+Math.random()*80}px`;
+            amb.appendChild(d); }
+        for (let i = 0; i < 5; i++) { const s = document.createElement('div');
+            s.className = 'smoke-blob'; const sz = 130 + Math.random() * 170;
+            s.style.cssText =
+            `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--sd:${12+Math.random()*10}s;--sdl:${Math.random()*8}s;--smx:${-50+Math.random()*100}px;--smy:${-80+Math.random()*40}px`;
+            amb.appendChild(s); }
+        for (let i = 0; i < 4; i++) { const fl = document.createElement('div');
+            fl.className = 'flicker-light'; const sz = 200 + Math.random() * 280;
+            fl.style.cssText =
+            `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--fl:${2+Math.random()*4}s;--fld:${Math.random()*3}s`;
+            amb.appendChild(fl); }
+
+        /* LOADER SPARKS */
+        const ls = document.getElementById('lsparks');
+        for (let i = 0; i < 18; i++) { const sp = document.createElement('div');
+            sp.className = 'lspark';
+            sp.style.cssText =
+            `left:${30+Math.random()*40}%;top:${30+Math.random()*40}%;--dur:${.8+Math.random()*1.2}s;--delay:${Math.random()*1.5}s;--tx:${-40+Math.random()*80}px;--ty:${-70+Math.random()*-30}px`;
+            ls.appendChild(sp); }
+
+        /* TICKER */
+        const tdata = [
+            { t: 'Fight Tonight', v: 'Shreemay vs. ???', c: 'highlight' },
+            { t: 'Last KO', v: 'Shreemay — Round 1, 0:47', c: 'red' },
+            { t: 'Next Event', v: 'Dharavi Pit — Saturday 11PM', c: '' },
+            { t: 'New Challenger', v: 'Gopal Thakur — 8 KO streak', c: 'red' },
+            { t: 'Record Watch', v: 'Shreemay: 120-0 — 60 KOs', c: 'highlight' },
+            { t: 'Grudge Match', v: 'Pratap Joshi vs Kabir Rao', c: '' },
+            { t: 'Knockout Artist', v: 'Gopal Thakur — 8 of 12 wins by KO', c: 'red' },
+        ];
+        const ti = document.getElementById('ticker-inner');
+        [...tdata, ...tdata].forEach(it => { const s = document.createElement('span');
+            s.className = 'ticker-item';
+            s.innerHTML =
+            `<span style="color:#333">${it.t}:</span> <span class="${it.c||''}">${it.v}</span>`;
+            ti.appendChild(s); });
+
+        /* CARD BUILD */
+        function makeCard(f, idx) {
+            const total = f.wins + f.losses;
+            const winPct = total === 0 ? 100 : Math.round(f.wins / total * 100);
+            const losePct = 100 - winPct;
+            const koPct = f.wins > 0 ? Math.round(f.ko / f.wins * 100) : 0;
+            const subPct = f.wins > 0 ? Math.round(f.sub / f.wins * 100) : 0;
+            const decPct = f.wins > 0 ? Math.round(f.dec / f.wins * 100) : 0;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'card-wrap';
+
+            const card = document.createElement('div');
+            card.className = 'fighter-card' + (f.isChamp ? ' champ-card' : '');
+            card.dataset.name = f.name.toLowerCase();
+            card.dataset.style = (f.styles || []).join(',');
+            card.dataset.cls = f.cls;
+            card.dataset.rank = f.rank;
+
+            let sparkHtml = '';
+            for (let i = 0; i < 8; i++) {
+                sparkHtml +=
+                    `<div class="c-spark" style="left:${10+Math.random()*80}%;bottom:${10+Math.random()*60}%;--ctx:${-20+Math.random()*40}px;--cty:${-10+Math.random()*-25}px;--cd:${Math.random()*.8}s"></div>`;
+            }
+
+            const styleTagsMain = (f.styles || []).slice(0, 2).map(s => `<span class="meta-tag">${s}</span>`).join('');
+            const stylePills = (f.styles || []).map(s => `<span class="style-pill">${s}</span>`).join('');
+
+            card.innerHTML = `
+                <div class="card-sparks">${sparkHtml}</div>
+                <div class="card-smoke"></div>
+                <div class="card-glow"></div>
+                <div class="card-num">#${String(idx+1).padStart(2,'0')}</div>
+                <div class="fighter-name">${f.name}</div>
+                <div class="fighter-nick">"${f.nick}"</div>
+                <div class="fighter-meta">
+                    ${styleTagsMain}
+                    <span class="meta-tag">${f.cls}</span>
+                </div>
+                <div class="stats-row">
+                    <div class="stat-box"><div class="stat-val w">${f.wins}</div><div class="stat-label">Wins</div></div>
+                    <div class="stat-box"><div class="stat-val l">${f.losses}</div><div class="stat-label">Loss</div></div>
+                    <div class="stat-box"><div class="stat-val ${f.isChamp?'win-highlight':'ko-highlight'}">${f.ko}</div><div class="stat-label">KOs</div></div>
+                </div>
+                <div class="bar-row">
+                    <div class="bar-label"><span>Wins</span><span>${winPct}%</span></div>
+                    <div class="bar-track"><div class="bar-fill win" data-w="${winPct}"></div></div>
+                </div>
+                <div class="bar-row" style="margin-bottom:8px">
+                    <div class="bar-label"><span>Losses</span><span>${losePct}%</span></div>
+                    <div class="bar-track"><div class="bar-fill lose" data-w="${losePct}"></div></div>
+                </div>
+                ${f.badge ? `<span class="card-badge ${f.badge}">${f.badgeText}</span>` : ''}
+
+                <button class="expand-toggle" data-open="false" aria-expanded="false">
+                    <span class="btn-text">Open Stats</span>
+                    <span class="expand-arrow">▼</span>
+                </button>
+
+                <div class="stats-panel">
+                    <div class="panel-inner">
+
+                        <div class="panel-section-title">Fighting Styles</div>
+                        <div class="styles-row">${stylePills}</div>
+
+                        <div class="panel-section-title">Detailed Record</div>
+                        <div class="detail-grid">
+                            <div class="detail-cell"><div class="detail-val win-highlight">${f.wins}</div><div class="detail-label">Total Wins</div></div>
+                            <div class="detail-cell"><div class="detail-val" style="color:var(--red)">${f.losses}</div><div class="detail-label">Total Losses</div></div>
+                            <div class="detail-cell"><div class="detail-val ko-highlight">${f.ko}</div><div class="detail-label">KO Wins</div></div>
+                            <div class="detail-cell"><div class="detail-val sub-highlight">${f.sub}</div><div class="detail-label">Submissions</div></div>
+                            <div class="detail-cell"><div class="detail-val dec-highlight">${f.dec}</div><div class="detail-label">Decisions</div></div>
+                            <div class="detail-cell"><div class="detail-val">${f.streak}</div><div class="detail-label">Win Streak</div></div>
+                            <div class="detail-cell"><div class="detail-val">${f.age}</div><div class="detail-label">Age</div></div>
+                            <div class="detail-cell"><div class="detail-val">${f.fights}</div><div class="detail-label">Total Fights</div></div>
+                        </div>
+
+                        <div class="panel-section-title">Win Methods</div>
+                        <div class="method-bars">
+                            <div class="method-row">
+                                <span class="method-name" style="color:#c0392b">KO</span>
+                                <div class="method-track"><div class="method-fill" data-w="${koPct}" style="background:#c0392b"></div></div>
+                                <span class="method-count">${f.ko}</span>
+                            </div>
+                            <div class="method-row">
+                                <span class="method-name" style="color:#9b59b6">Sub</span>
+                                <div class="method-track"><div class="method-fill" data-w="${subPct}" style="background:#9b59b6"></div></div>
+                                <span class="method-count">${f.sub}</span>
+                            </div>
+                            <div class="method-row">
+                                <span class="method-name" style="color:#3498db">Dec</span>
+                                <div class="method-track"><div class="method-fill" data-w="${decPct}" style="background:#3498db"></div></div>
+                                <span class="method-count">${f.dec}</span>
+                            </div>
+                        </div>
+
+                        <div class="panel-section-title">Bio</div>
+                        <div class="bio-text">${f.bio}</div>
+                    </div>
+                </div>
+            `;
+
+            const btn = card.querySelector('.expand-toggle');
+            const panel = card.querySelector('.stats-panel');
+            const btnText = card.querySelector('.btn-text');
+
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = panel.classList.contains('open');
+                panel.classList.toggle('open', !isOpen);
+                card.classList.toggle('expanded', !isOpen);
+                btn.dataset.open = (!isOpen).toString();
+                btn.setAttribute('aria-expanded', (!isOpen).toString());
+                btnText.textContent = isOpen ? 'Open Stats' : 'Close Stats';
+
+                if (!isOpen) {
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            panel.querySelectorAll('.method-fill').forEach(b => { b.style.width = b.dataset
+                                    .w + '%'; });
+                        });
+                    });
+                }
+            });
+
+            wrap.appendChild(card);
+            return wrap;
+        }
+
+        /* RENDER */
+        function renderGrid(list) {
+            const grid = document.getElementById('fighter-grid');
+            grid.innerHTML = '';
+            document.getElementById('results-count').textContent = `${list.length} fighter${list.length !== 1 ? 's' : ''}`;
+            if (list.length === 0) { grid.innerHTML = '<div class="no-results">No fighters found</div>'; return; }
+            list.forEach((f, i) => grid.appendChild(makeCard(f, i)));
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                document.querySelectorAll('.bar-fill').forEach(b => { b.style.width = b.dataset.w + '%'; });
+            }));
+        }
+
+        function applyFilters() {
+            const q = document.getElementById('search-input').value.toLowerCase();
+            const style = document.getElementById('style-filter').value;
+            const cls = document.getElementById('class-filter').value;
+            const rank = document.getElementById('rank-filter').value;
+            renderGrid(FIGHTERS.filter(f => {
+                if (q && !f.name.toLowerCase().includes(q) && !f.nick.toLowerCase().includes(q)) return false;
+                if (style && !(f.styles || []).includes(style)) return false;
+                if (cls && f.cls !== cls) return false;
+                if (rank && f.rank !== rank) return false;
+                return true;
+            }));
+        }
+
+        ['search-input', 'style-filter', 'class-filter', 'rank-filter'].forEach(id => {
+            document.getElementById(id).addEventListener('input', applyFilters);
+        });
+
+        /* INIT */
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                renderGrid(FIGHTERS);
+                document.getElementById('loader').classList.add('hide');
+                document.getElementById('site').style.opacity = '1';
+                setTimeout(() => {
+                    document.querySelectorAll('.bar-fill').forEach(b => { b.style.width = b.dataset.w + '%'; });
+                }, 400);
+            }, 2400);
+        });
+    </script>
+</body>
+</html>
